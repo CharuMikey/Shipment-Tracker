@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Charukesh — Real-Time Shipment Tracking</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Socket.io client (auto-served by the server) -->
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════════ -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo">
+      <span class="logo-icon">📦</span>
+      <div>
+        <div class="logo-name">Charu ShipTrack</div>
+        <div class="logo-sub">Real-Time Tracking System</div>
+      </div>
+    </div>
+  </div>
+  <div class="header-center">
+    <div class="connection-status" id="conn-status">
+      <span class="dot dot-connecting"></span>
+      <span id="conn-label">Connecting…</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="clock" id="clock">--:--:--</div>
+    <button class="btn btn-primary" onclick="openAddModal()">+ Add Shipment</button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════
+     STATS BAR
+═══════════════════════════════════════════════ -->
+<div class="stats-bar">
+  <div class="stat-card">
+    <div class="stat-value" id="stat-total">—</div>
+    <div class="stat-label">Total Shipments</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value green" id="stat-delivered">—</div>
+    <div class="stat-label">Delivered</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value blue" id="stat-transit">—</div>
+    <div class="stat-label">In Transit</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value orange" id="stat-outDel">—</div>
+    <div class="stat-label">Out for Delivery</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value red" id="stat-delayed">—</div>
+    <div class="stat-label">Delayed</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value" id="stat-ontime">—</div>
+    <div class="stat-label">On-Time Rate</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     MAIN LAYOUT
+═══════════════════════════════════════════════ -->
+<div class="layout">
+
+  <!-- ── LEFT PANEL: Shipment List ── -->
+  <aside class="sidebar">
+    <div class="sidebar-toolbar">
+      <input type="text" class="search-box" id="search-box" placeholder="🔍  Search tracking ID, city…" oninput="filterShipments()" />
+      <select class="filter-select" id="filter-status" onchange="filterShipments()">
+        <option value="">All statuses</option>
+        <option value="processing">Processing</option>
+        <option value="in_transit">In Transit</option>
+        <option value="out_for_delivery">Out for Delivery</option>
+        <option value="delivered">Delivered</option>
+        <option value="delayed">Delayed</option>
+      </select>
+    </div>
+    <div class="shipment-list" id="shipment-list">
+      <div class="loading-msg">Connecting to server…</div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CONTENT: Detail + Feed ── -->
+  <main class="main-content">
+
+    <!-- Detail Panel -->
+    <section class="detail-panel" id="detail-panel">
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">🚚</div>
+        <div class="empty-title">Select a shipment</div>
+        <div class="empty-sub">Click any shipment from the list to view real-time tracking details</div>
+      </div>
+
+      <div class="detail-content" id="detail-content" style="display:none">
+
+        <!-- Shipment Header -->
+        <div class="detail-header">
+          <div>
+            <div class="detail-id" id="d-id">—</div>
+            <div class="detail-route" id="d-route">—</div>
+          </div>
+          <div class="detail-badges">
+            <span class="status-badge" id="d-status-badge">—</span>
+            <span class="priority-badge" id="d-priority">—</span>
+          </div>
+        </div>
+
+        <!-- Route Progress Bar -->
+        <div class="route-card">
+          <div class="route-endpoints">
+            <div class="route-city" id="d-origin">—</div>
+            <div class="route-city" id="d-dest">—</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill-bar" id="d-progress-bar"></div>
+            <div class="progress-truck" id="d-truck">🚛</div>
+          </div>
+          <div class="route-endpoints" style="margin-top:4px">
+            <div class="route-sub">Origin</div>
+            <div class="route-sub" id="d-eta-label">—</div>
+            <div class="route-sub">Destination</div>
+          </div>
+        </div>
+
+        <!-- Info Grid -->
+        <div class="info-grid">
+          <div class="info-box"><div class="info-lbl">Carrier</div><div class="info-val" id="d-carrier">—</div></div>
+          <div class="info-box"><div class="info-lbl">Service</div><div class="info-val" id="d-service">—</div></div>
+          <div class="info-box"><div class="info-lbl">Weight</div><div class="info-val" id="d-weight">—</div></div>
+          <div class="info-box"><div class="info-lbl">Dimensions</div><div class="info-val" id="d-dims">—</div></div>
+          <div class="info-box"><div class="info-lbl">ETA</div><div class="info-val" id="d-eta">—</div></div>
+          <div class="info-box"><div class="info-lbl">Last Update</div><div class="info-val" id="d-updated">—</div></div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="section-title">📍 Tracking Timeline</div>
+        <div class="timeline" id="d-timeline"></div>
+      </div>
+    </section>
+
+    <!-- Live Feed Panel -->
+    <section class="feed-panel">
+      <div class="feed-header">
+        <span class="feed-title">⚡ Live Event Feed</span>
+        <span class="live-chip"><span class="dot dot-live"></span>Real-Time</span>
+      </div>
+      <div class="feed-list" id="feed-list">
+        <div class="loading-msg">Waiting for events…</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     ADD SHIPMENT MODAL
+═══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Add New Shipment</span>
+      <button class="modal-close" onclick="closeAddModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="form-label">Origin City</label>
+      <input type="text" class="form-input" id="inp-origin" placeholder="e.g. New York, NY" />
+
+      <label class="form-label">Destination City</label>
+      <input type="text" class="form-input" id="inp-dest" placeholder="e.g. Los Angeles, CA" />
+
+      <label class="form-label">Carrier</label>
+      <select class="form-input" id="inp-carrier">
+        <option>FedEx</option><option>UPS</option><option>DHL</option>
+        <option>USPS</option><option>Amazon Logistics</option>
+      </select>
+
+      <label class="form-label">Service</label>
+      <select class="form-input" id="inp-service">
+        <option>Standard</option><option>Express</option>
+        <option>2-Day</option><option>Overnight</option><option>Economy</option>
+      </select>
+
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeAddModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitNewShipment()">Create Shipment</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
