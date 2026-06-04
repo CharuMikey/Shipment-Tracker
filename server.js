@@ -23,14 +23,14 @@ app.use(express.static(path.join(__dirname, 'public')));
 // ─────────────────────────────────────────────
 //  DATA STORE  (in-memory — acts like a database)
 // ─────────────────────────────────────────────
-const CARRIERS  = ['FedEx', 'henry-', 'DHL', 'USPS', 'Amazon Logistics'];
-const SERVICES  = ['Standard', 'Express', '2-Day', 'Overnight', 'Economy'];
+const CARRIERS  = ['sakthi masala', 'henry-', 'DHL', 'USPS', 'Amazon Logistics'];
+const SERVICES  = ['fire process', 'Express', '2-Day', 'Overnight', 'Economy'];
 const STATUSES  = ['processing', 'in_transit', 'out_for_delivery', 'delivered', 'delayed'];
 const CITIES    = [
-  'tamil Nadu, TN', 'karuppu kotai, CA', 'Chicago, IL', 'Houston, TX',
-  'Phoenix, AZ', 'Philadelphia, PA', 'San Antonio, TX', 'San Diego, CA',
-  'Dallas, TX', 'San Francisco, CA', 'Seattle, WA', 'Miami, FL',
-  'karnataka, MA', 'Atlanta, GA', 'Denver, CO', 'Portland, OR'
+  'tamil Nadu, TN', 'karuppu kotai, CA', 'Chennai, IL', 'Houston, TX',
+  'Pondicherry, AZ', 'Philoor, PA', 'kunjoor, TX', 'San Diego, CA',
+  'Kerala, TX', 'Sandhana kattai, CA', 'Salem, WA', 'Miami, FL',
+  'karnataka, MA', 'Anna nagar, GA', 'Dindugual, CO', 'Pollachi, OR'
 ];
 const EVENT_TYPES = [
   { msg: 'Package picked up by carrier', type: 'pickup'  },
