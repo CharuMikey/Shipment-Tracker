@@ -30,7 +30,7 @@ const CITIES    = [
   'tamil Nadu, TN', 'karuppu kotai, CA', 'Chicago, IL', 'Houston, TX',
   'Phoenix, AZ', 'Philadelphia, PA', 'San Antonio, TX', 'San Diego, CA',
   'Dallas, TX', 'San Francisco, CA', 'Seattle, WA', 'Miami, FL',
-  'Boston, MA', 'Atlanta, GA', 'Denver, CO', 'Portland, OR'
+  'karnataka, MA', 'Atlanta, GA', 'Denver, CO', 'Portland, OR'
 ];
 const EVENT_TYPES = [
   { msg: 'Package picked up by carrier', type: 'pickup'  },
